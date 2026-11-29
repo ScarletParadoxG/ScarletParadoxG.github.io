@@ -1,8 +1,8 @@
-"use client";
 import { useState } from "react";
 import { Link, useNavigate } from 'react-router-dom';
-import { supabase } from "../lib/supabase";
 import { loginUser } from "../lib/accounts";
+import Alert from "../components/Alert";
+import AuthCard from "../components/AuthCard";
 
 export default function Login() {
     const [password, setPassword] = useState("");
@@ -43,44 +43,59 @@ export default function Login() {
         }
     }
     return (
-    <div>
-        <h1>Login page</h1>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <AuthCard
+            title="Log in to OpenAux"
+            footer={
+                <p>
+                    Don't have an account?{" "}
+                    <Link to="/signup" className="text-link">
+                        Sign up here
+                    </Link>
+                </p>
+            }
+        >
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                <div>
+                    <label htmlFor="login-email" className="field-label">
+                        Email
+                    </label>
+                    <input
+                        id="login-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="Enter email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+                </div>
 
-            <input
-                type="email"
-                placeholder="Enter Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-            />
+                <div>
+                    <label htmlFor="login-password" className="field-label">
+                        Password
+                    </label>
+                    <input
+                        id="login-password"
+                        type="password"
+                        className="field-input"
+                        placeholder="Enter password"
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                </div>
 
-            <input
-              type="password"
-              placeholder="Enter Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="p-4 bg-[#FEFAE0] border border-[#8B5A2B] text-center rounded-full text-[#4A2C1A] placeholder:text-[#8B5A2B]"
-              style={{ fontFamily: "Cambria, serif" }}
-            />
+                {error && <Alert tone="error">{error}</Alert>}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="p-4 bg-[#FEFAE0] border border-[#8B5A2B] text-[#B15727] text-xl rounded-full"
-            >
-              {loading ? "Logging in..." : "Login"}
-            </button>
-            {error && (
-            <p role="alert" className="text-red-600">
-            {error}
-             </p>
-             )}
+                <button
+                    type="submit"
+                    className="btn-primary mt-2 w-full"
+                    disabled={loading}
+                >
+                    {loading ? "Logging in..." : "Log in"}
+                </button>
             </form>
-        <p>Don't have an account?
-        {' '}
-        <Link to="/signup">Sign up here!</Link>
-        </p>
-    </div>
-    )
+        </AuthCard>
+    );
 }

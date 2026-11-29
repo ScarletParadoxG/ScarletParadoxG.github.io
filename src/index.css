@@ -1,111 +1,95 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import 'tailwindcss';
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/* ------------------------------------------------------------------
+   Design tokens
+   Every color and font used in the app lives here, so the whole look
+   can be adjusted from one place. Tailwind turns each token into
+   utilities, e.g. --color-surface -> bg-surface / text-surface.
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Backgrounds, darkest to lightest */
+  --color-canvas: #000000; /* behind the panels */
+  --color-surface: #121212; /* sidebar and main panels */
+  --color-elevated: #1f1f1f; /* cards, inputs */
+  --color-highlight: #2a2a2a; /* hover states */
+  --color-edge: #3e3e3e; /* borders and dividers */
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  /* Text */
+  --color-muted: #b3b3b3; /* secondary text */
+  --color-faint: #7c7c7c; /* placeholders, fine print */
+
+  /* Brand and feedback */
+  --color-accent: #7b83ff; /* periwinkle: a purple-leaning blue */
+  --color-accent-bright: #979dff;
+  --color-danger: #f3727f;
+}
+
+/* ------------------------------------------------------------------
+   Base styles
+   ------------------------------------------------------------------ */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-white antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent text-black;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-white;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* ------------------------------------------------------------------
+   Reusable component classes
+   Shared by several pages, so they are defined once here instead of
+   repeating long class lists in the JSX. Defined with @utility so they
+   can be combined with each other and with Tailwind variants.
+   ------------------------------------------------------------------ */
+/* Buttons */
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-bold transition
+    disabled:cursor-not-allowed disabled:opacity-50;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+@utility btn-primary {
+  @apply btn bg-accent px-8 py-3 text-black
+    hover:scale-[1.03] hover:bg-accent-bright active:scale-100
+    disabled:hover:scale-100 disabled:hover:bg-accent;
 }
 
-body {
-  margin: 0;
+@utility btn-secondary {
+  @apply btn border border-faint px-5 py-2 text-sm text-white
+    hover:scale-[1.03] hover:border-white active:scale-100;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+@utility btn-icon {
+  @apply btn size-8 text-muted hover:bg-highlight hover:text-white;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+/* Form fields */
+@utility field-label {
+  @apply mb-2 block text-sm font-bold text-white;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+@utility field-input {
+  @apply w-full rounded-md bg-elevated px-4 py-3 text-white ring-1 ring-edge transition ring-inset
+    placeholder:text-faint hover:ring-faint
+    focus:ring-2 focus:ring-white focus:outline-none;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+@utility field-hint {
+  @apply mt-2 text-sm text-muted;
+}
+
+/* Text links inside paragraphs */
+@utility text-link {
+  @apply font-semibold text-white underline underline-offset-4 hover:text-accent-bright;
 }

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { supabase } from "../lib/supabase";
+import Alert from "../components/Alert";
+import AuthCard from "../components/AuthCard";
 
 export default function Logout() {
     const [loading, setLoading] = useState(false);
@@ -25,23 +27,22 @@ export default function Logout() {
     }
 
     return (
-        <div>
-            <h1>Logout</h1>
-            <p>Are you sure you want to log out?</p>
+        <AuthCard
+            title="Log out"
+            description="Are you sure you want to log out?"
+        >
+            <div className="flex flex-col gap-5">
+                {error && <Alert tone="error">{error}</Alert>}
 
-            <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loading}
+                <button
+                    type="button"
+                    className="btn-primary w-full"
+                    onClick={handleLogout}
+                    disabled={loading}
                 >
-                {loading ? "Logging out..." : "Log Out"}
-            </button>
-
-            {error && (
-                <p role="alert" className="text-red-600">
-                    {error}
-                </p>
-            )}
-        </div>
-    )
+                    {loading ? "Logging out..." : "Log out"}
+                </button>
+            </div>
+        </AuthCard>
+    );
 }

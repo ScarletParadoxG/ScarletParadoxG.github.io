@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  createAlbum,
   getPublicAlbums,
   type ListWithItems,
 } from '../lib/albums'
-
+import Alert from '../components/Alert'
+import PageHeader from '../components/PageHeader'
+import PlaylistCard from '../components/PlaylistCard'
+import { RefreshIcon } from '../components/icons'
 
 function Home() {
   const [lists, setLists] = useState<ListWithItems[]>([])
@@ -31,45 +33,43 @@ function Home() {
   }, [loadLists])
 
   return (
-    <main>
-<h1>OpenAux</h1>
-      <p>Create an album to share it with everyone.</p>
+    <div>
+      <PageHeader
+        eyebrow="Discover"
+        title="Public playlists"
+        description="Create a playlist to share it with everyone."
+        actions={
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => void loadLists()}
+          >
+            <RefreshIcon className="size-4" />
+            Refresh playlists
+          </button>
+        }
+      />
 
-      <section>
-        <h2>Public albums</h2>
-
-        <button type="button" onClick={() => void loadLists()}>
-          Refresh lists
-        </button>
+      <section aria-label="Public playlists" className="flex flex-col gap-6 px-5 pb-10 sm:px-8">
+        {error && <Alert tone="error">{error}</Alert>}
 
         {loading ? (
-          <p>Loading lists...</p>
+          <p className="animate-pulse text-muted">Loading playlists...</p>
         ) : lists.length === 0 ? (
-          <p>No albums yet. Create the first one!</p>
+          <div className="rounded-lg bg-elevated px-6 py-12 text-center">
+            <p className="text-lg font-bold">No playlists yet.</p>
+            <p className="mt-1 text-muted">Create the first one!</p>
+          </div>
         ) : (
-          lists.map((list) => (
-            <article key={list.id}>
-              <h3>{list.title}</h3>
-              <p>
-                Created{' '}
-                {new Date(list.created_at).toLocaleString()}
-              </p>
-
-              {list.items.length === 0 ? (
-                <p>This list has no items.</p>
-              ) : (
-                <ul>
-                  {list.items.map((item) => (
-                    <li key={item.id}>{item.text}</li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          ))
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {lists.map((list) => (
+              <PlaylistCard key={list.id} list={list} />
+            ))}
+          </div>
         )}
       </section>
-    </main>
+    </div>
   )
 }
 
-export default Home;
+export default Home

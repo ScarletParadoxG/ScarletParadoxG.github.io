@@ -5,6 +5,8 @@ import {
   getUserAlbums,
   type ListWithItems,
 } from "../lib/albums";
+import PageHeader from "../components/PageHeader";
+import PlaylistCard from "../components/PlaylistCard";
 
 export default function Account() {
   const [username, setUsername] = useState("");
@@ -45,54 +47,57 @@ export default function Account() {
   }, []);
 
   if (loading) {
-    return <p>Loading user...</p>;
+    return <StatusScreen>Loading user...</StatusScreen>;
   }
 
   if (error) {
-    return <p>{error}</p>;
+    return <StatusScreen>{error}</StatusScreen>;
   }
 
   return (
     <div>
-      <h1>Welcome {username}</h1>
+      <PageHeader
+        eyebrow="Profile"
+        title={`Welcome, ${username}`}
+        description={`${lists.length} ${lists.length === 1 ? "playlist" : "playlists"}`}
+        media={
+          <div
+            className="flex size-28 shrink-0 items-center justify-center rounded-full bg-highlight text-5xl font-extrabold text-muted uppercase shadow-2xl shadow-black/50 sm:size-40 sm:text-7xl"
+            aria-hidden="true"
+          >
+            {username.charAt(0)}
+          </div>
+        }
+      />
 
-      <hr />
-
-      <section>
-        <h2>My Albums</h2>
+      <section className="flex flex-col gap-6 px-5 pb-10 sm:px-8">
+        <h2 className="text-2xl font-bold tracking-tight">My playlists</h2>
 
         {lists.length === 0 ? (
-          <p>You haven't created any albums yet.</p>
+          <div className="rounded-lg bg-elevated px-6 py-12 text-center">
+            <p className="text-lg font-bold">
+              You haven't created any playlists yet.
+            </p>
+          </div>
         ) : (
-          lists.map((list) => (
-            <article key={list.id}>
-              <h3>{list.title}</h3>
-
-              <p>
-                Visibility:{" "}
-                {list.is_public ? "Public" : "Private"}
-              </p>
-
-              <p>
-                Created:{" "}
-                {new Date(list.created_at).toLocaleString()}
-              </p>
-
-              {list.items.length === 0 ? (
-                <p>This album has no songs.</p>
-              ) : (
-                <ul>
-                  {list.items.map((item) => (
-                    <li key={item.id}>
-                      {item.text}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          ))
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {lists.map((list) => (
+              <PlaylistCard key={list.id} list={list} showVisibility />
+            ))}
+          </div>
         )}
       </section>
+    </div>
+  );
+}
+
+// Centered message shown while the account loads or if it fails to load.
+function StatusScreen({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-full items-center justify-center px-6 py-24">
+      <p className="rounded-lg bg-elevated px-6 py-4 text-center text-muted">
+        {children}
+      </p>
     </div>
   );
 }
